@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>居宅営業管理アプリ 要件定義書</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    color: #1a1a1a;
+    background: #f5f5f5;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+    padding: 56px 64px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 2px solid #e8e8e8;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    color: #888;
+  }
+  .header .date {
+    font-size: 13px;
+    color: #aaa;
+    margin-top: 4px;
+  }
+
+  h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #333;
+    margin: 40px 0 16px;
+    padding-left: 14px;
+    border-left: 4px solid #2563eb;
+  }
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #444;
+    margin: 28px 0 12px;
+  }
+
+  p, li {
+    font-size: 14px;
+    color: #444;
+  }
+  ul {
+    padding-left: 20px;
+    margin: 8px 0;
+  }
+  li {
+    margin: 6px 0;
+  }
+  li strong {
+    color: #1a1a1a;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 13.5px;
+  }
+  th {
+    background: #f8f9fb;
+    font-weight: 600;
+    color: #555;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid #e0e0e0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #eee;
+    color: #444;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  .data-structure {
+    background: #f8f9fb;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 12px 0 20px;
+    font-family: 'SF Mono', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 2;
+    color: #333;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #e8f0fe;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+  .badge.new {
+    background: #fef3e2;
+    color: #d97706;
+  }
+  .badge.existing {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  .permission-table td:first-child {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .form-section {
+    background: #fafbfc;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 12px 0;
+  }
+  .form-section h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2563eb;
+    margin-bottom: 12px;
+  }
+
+  .confirm-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 32px 0;
+  }
+  .confirm-box h3 {
+    color: #92400e;
+    margin: 0 0 12px;
+    font-size: 14px;
+  }
+  .confirm-box ol {
+    padding-left: 20px;
+  }
+  .confirm-box li {
+    margin: 8px 0;
+    color: #78350f;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid #eee;
+    font-size: 12px;
+    color: #bbb;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; margin: 0; padding: 40px; }
+  }
+  @media (max-width: 640px) {
+    .page { margin: 0; border-radius: 0; padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>居宅営業管理アプリ 要件定義書</h1>
+    <div class="subtitle">介護ネクスト様 向け</div>
+    <div class="date">作成日: 2026年4月2日 / 作成: 株式会社Opus.net</div>
+  </div>
+
+  <!-- ===== 1. 概要 ===== -->
+  <h2>1. 概要</h2>
+  <p>居宅介護支援事業所への訪問営業を管理するアプリケーション。<br>
+  AppSheet（KN_居宅営業）で試作済みの画面・データ構造をベースに、GPS訪問証明・近い順ソート・地域絞り込み等の新機能を加えて本格運用できるアプリとして新規開発する。</p>
+
+  <!-- ===== 2. データ構造 ===== -->
+  <h2>2. データ構造</h2>
+
+  <div class="data-structure">
+    <strong>居宅</strong>（事業所）… 約4万件（全国）<br>
+    &nbsp;&nbsp;├── <strong>ケアマネージャー</strong>（社員）… 複数名<br>
+    &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;└── 利用者（要介護者）… 紐づく<br>
+    &nbsp;&nbsp;└── 営業対象リストとして管理<br>
+    <br>
+    <strong>訪問記録</strong>（トランザクション）<br>
+    &nbsp;&nbsp;├── 営業詳細（ケアマネ単位の活動記録）<br>
+    &nbsp;&nbsp;└── 紹介顧客
+  </div>
+
+  <h3>居宅マスタ</h3>
+  <ul>
+    <li>全国の居宅介護支援事業所を管理（届出データから取得可能）</li>
+    <li>登録件数: <strong>約4万件</strong></li>
+    <li>ステータス管理が必要: <strong>営業中 / 閉店 / 新店 / 移転</strong></li>
+    <li>住所・緯度経度を保持（地図表示・距離計算に使用）</li>
+  </ul>
+
+  <h3>ケアマネージャー</h3>
+  <ul>
+    <li>居宅に所属する担当者の情報</li>
+    <li>氏名（漢字・かな）、新姓対応あり</li>
+    <li>居宅と紐づけて管理</li>
+  </ul>
+
+  <!-- ===== 3. 機能要件 ===== -->
+  <h2>3. 機能要件</h2>
+
+  <h3>3-1. 訪問記録の入力</h3>
+
+  <div class="form-section">
+    <h4>メインフォーム（訪問記録）</h4>
+    <table>
+      <tr><th>項目</th><th>入力方法</th><th>備考</th></tr>
+      <tr><td>訪問者</td><td>自動（ログインユーザー）</td><td>必須</td></tr>
+      <tr><td>居宅</td><td>GPS自動候補 → 選択</td><td>必須・下記「入力フローのイメージ」参照</td></tr>
+      <tr><td>訪問日時</td><td>自動（現在日時）</td><td></td></tr>
+      <tr><td>コンタクト</td><td>「不在」/「接触」ボタン</td><td></td></tr>
+      <tr><td>memo</td><td>自由記述</td><td></td></tr>
+      <tr><td>GPS位置</td><td>自動取得</td><td><span class="badge new">新規</span></td></tr>
+      <tr><td>訪問判定</td><td>自動（100m以内で認定）</td><td><span class="badge new">新規</span></td></tr>
+    </table>
+  </div>
+
+  <div class="form-section">
+    <h4>サブフォーム（営業詳細） ※ケアマネ単位</h4>
+    <table>
+      <tr><th>項目</th><th>入力方法</th><th>備考</th></tr>
+      <tr><td>担当ケアマネージャー</td><td>ドロップダウン選択</td><td>ケアマネマスタから</td></tr>
+      <tr><td>サービス紹介</td><td>Y / N</td><td></td></tr>
+      <tr><td>パンフ納品</td><td>Y / N</td><td></td></tr>
+      <tr><td>空き枠案内</td><td>Y / N</td><td></td></tr>
+      <tr><td>案件紹介</td><td>Y / N</td><td></td></tr>
+      <tr><td>見学設定</td><td>Y / N</td><td></td></tr>
+      <tr><td>紹介顧客</td><td>サブフォーム</td><td></td></tr>
+    </table>
+  </div>
+
+  <h3>3-1b. 入力フローのイメージ <span class="badge new">新規</span></h3>
+  <div class="data-structure">
+    <strong>① GPSで現在地を取得</strong><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+    <strong>② 100m以内の居宅を自動検出</strong> → 候補として表示<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+    <strong>③ 候補をタップして選択</strong>（複数ある場合は一覧から選ぶ）<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+    <strong>④ コンタクト有無・メモ・営業詳細を入力して登録</strong>
+  </div>
+  <ul>
+    <li>従来のドロップダウンから4万件を探す手間がなくなる</li>
+    <li>GPS位置と居宅が自動で紐づくため、訪問証明も同時に完了</li>
+    <li>100m以内に該当居宅がない場合は、手動検索にフォールバック</li>
+  </ul>
+
+  <h3>3-2. GPS訪問証明 <span class="badge new">新規</span></h3>
+  <ul>
+    <li>訪問記録の登録時に、スマホのGPS位置を<strong>自動取得</strong></li>
+    <li>居宅の所在地との距離を計算し、<strong>100m以内</strong>なら「訪問済み」と自動判定</li>
+    <li>目的:
+      <ul>
+        <li>訪問時間と位置のデータ蓄積</li>
+        <li>訪問したふりの防止（不正チェック）</li>
+      </ul>
+    </li>
+    <li>GPS・日時データは本人でも編集不可（改ざん防止）</li>
+  </ul>
+
+  <h3>3-3. 地図表示</h3>
+  <ul>
+    <li>居宅を地図上にピン表示</li>
+    <li>現在地を中心に表示</li>
+  </ul>
+
+  <h3>3-4. 近い順ソート <span class="badge new">新規</span></h3>
+  <ul>
+    <li>現在地から近い居宅を<strong>距離の近い順</strong>に一覧表示</li>
+    <li>営業ルート計画に活用</li>
+  </ul>
+
+  <h3>3-5. 地域絞り込み <span class="badge new">新規</span></h3>
+  <ul>
+    <li>全国4万件の中から、<strong>都道府県・市区町村</strong>で絞り込み</li>
+    <li>自分の担当エリアだけを表示する使い方</li>
+  </ul>
+
+  <h3>3-6. 地図の表示範囲設定 <span class="badge new">新規</span></h3>
+  <ul>
+    <li>初期設定: 都心エリア → <strong>2km</strong> / 車移動エリア → <strong>5km</strong></li>
+    <li><strong>各ユーザーが距離設定を自由に調整可能</strong></li>
+  </ul>
+
+  <!-- ===== 4. ユーザー・権限 ===== -->
+  <h2>4. ユーザー・権限</h2>
+
+  <h3>ユーザー情報</h3>
+  <table>
+    <tr><th>項目</th><th>備考</th></tr>
+    <tr><td>名前</td><td></td></tr>
+    <tr><td>電話番号</td><td></td></tr>
+    <tr><td>メールアドレス</td><td>ログインIDとして使用</td></tr>
+  </table>
+  <p>想定ユーザー数: <strong>約150名</strong>（現地店舗職員含む）</p>
+
+  <h3>権限レベル（3段階）</h3>
+  <table class="permission-table">
+    <tr><th>レベル</th><th>役割</th><th>できること</th></tr>
+    <tr>
+      <td>一般（店長）</td>
+      <td>現場の営業マン</td>
+      <td>
+        ・訪問記録の新規入力 OK<br>
+        ・自分の記録の「メモ」「紹介顧客」のみ編集可<br>
+        ・GPS・日時等は編集不可
+      </td>
+    </tr>
+    <tr>
+      <td>マネージャー</td>
+      <td>店長の上位</td>
+      <td>
+        ・上記すべて<br>
+        ・店長（一般）の訪問記録を編集可
+      </td>
+    </tr>
+    <tr>
+      <td>管理者</td>
+      <td>最上位</td>
+      <td>
+        ・全データの閲覧・編集<br>
+        ・ユーザーの追加・編集・削除
+      </td>
+    </tr>
+  </table>
+  <p><strong>編集ルール:</strong> メモ・紹介顧客以外の項目は、自分より上位の権限者のみが編集可能。</p>
+
+  <!-- ===== 5. 利用環境 ===== -->
+  <h2>5. 利用環境</h2>
+  <table>
+    <tr><th>デバイス</th><th>主な用途</th></tr>
+    <tr><td><strong>モバイル</strong>（スマートフォン）</td><td>外回り時の訪問記録入力、GPS記録、近い順リスト・地図</td></tr>
+    <tr><td><strong>PC</strong></td><td>居宅・ケアマネ等の基本情報入力、管理画面</td></tr>
+  </table>
+
+  <!-- ===== 6. 業務情報 ===== -->
+  <h2>6. 業務情報（参考）</h2>
+  <ul>
+    <li>1日の訪問件数: 近場なら<strong>最大20件</strong></li>
+    <li>訪問しても不在（未接触）のケースがある</li>
+    <li>居宅データは届出ビジネスのため、公開リストから取得可能</li>
+  </ul>
+
+  <!-- ===== 確認事項 ===== -->
+  <div class="confirm-box">
+    <h3>確認事項（ご回答をお願いします）</h3>
+    <ol>
+      <li><strong>上長承認フロー</strong>: 訪問記録を上位者が確認・承認する仕組みは必要ですか？</li>
+      <li><strong>レポート・集計機能</strong>: 月次の訪問件数集計、エリア別の分析レポート等は必要ですか？</li>
+    </ol>
+  </div>
+
+  <div class="footer">
+    株式会社Opus.net | 居宅営業管理アプリ 要件定義書 v1.0
+  </div>
+
+</div>
+</body>
+</html>
